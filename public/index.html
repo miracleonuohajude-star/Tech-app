@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>TECH APP — Build with clarity</title>
+  <style>
+    :root{font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fa}
+    *{box-sizing:border-box}body{margin:0}header{background:#101827;color:white;padding:22px max(20px,calc((100% - 1000px)/2))}
+    .brand{font-size:22px;font-weight:800;letter-spacing:.5px}.tag{color:#b8c5d8;font-size:13px;margin-top:5px}
+    main{max-width:1000px;margin:26px auto;padding:0 18px}.hero{background:linear-gradient(135deg,#172b4d,#275c78);color:white;padding:28px;border-radius:18px}
+    h1{font-size:clamp(26px,5vw,40px);margin:0 0 10px}.hero p{color:#dce8f4;line-height:1.6;margin:0}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:18px}
+    .card{background:white;border:1px solid #e4e8ef;border-radius:15px;padding:19px;box-shadow:0 5px 18px #17203308}
+    h2{font-size:18px;margin:0 0 10px}.muted{color:#667085;font-size:14px;line-height:1.55}
+    label{display:block;font-weight:650;margin:18px 0 8px}textarea{width:100%;min-height:125px;border:1px solid #cbd5e1;border-radius:10px;padding:12px;font:inherit;resize:vertical}
+    button{background:#176b87;color:white;border:0;border-radius:10px;padding:12px 17px;font-weight:700;font-size:15px;margin-top:12px;cursor:pointer}
+    button:disabled{opacity:.6;cursor:wait}.result{white-space:pre-wrap;line-height:1.65;margin-top:14px}
+    .notice{font-size:12px;color:#667085;margin-top:20px;line-height:1.5}.status{font-size:12px;color:#d6e8f5;margin-top:12px}
+  </style>
+</head>
+<body>
+<header><div class="brand">TECH APP</div><div class="tag">Architecture • Planning • Construction</div></header>
+<main>
+  <section class="hero">
+    <h1>Plan smarter. Build with clarity.</h1>
+    <p>Explore building concepts, organise project requirements and prepare for informed conversations with qualified building professionals.</p>
+    <div class="status" id="status">Checking app status…</div>
+  </section>
+  <section class="grid">
+    <article class="card"><h2>AI Design Studio</h2><p class="muted">Describe your building idea and receive an initial architectural concept with planning considerations.</p></article>
+    <article class="card"><h2>Project Cost Planner</h2><p class="muted">Organise quantities and costs using rates you provide. Estimates are preliminary, not contractor quotations.</p></article>
+    <article class="card"><h2>Construction Guidance</h2><p class="muted">Use stage-by-stage checklists to prepare questions and track project progress.</p></article>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <h2>Describe your building idea</h2>
+    <p class="muted">For example: a two-storey, three-bedroom family house on a 50 × 100 ft plot in Delta State, with parking and a shaded outdoor sitting area.</p>
+    <label for="brief">Your project description</label>
+    <textarea id="brief" placeholder="Tell TECH APP what you want to design…"></textarea>
+    <button id="submit">Generate concept</button>
+    <div class="result" id="result" aria-live="polite"></div>
+  </section>
+  <p class="notice">Important: AI-generated concepts are for early planning only. They are not measured, approved or construction-ready drawings. A licensed architect and relevant engineers must verify design, structure, foundations, services, fire safety, local regulations and approvals before construction.</p>
+</main>
+<script>
+const statusEl=document.getElementById("status");
+fetch("/api/health").then(r=>r.json()).then(d=>{statusEl.textContent=d.aiConfigured?"AI service configured":"App is online • AI connection is awaiting secure setup";}).catch(()=>{statusEl.textContent="App status unavailable";});
+document.getElementById("submit").addEventListener("click",async()=>{
+ const brief=document.getElementById("brief").value.trim(),button=document.getElementById("submit"),out=document.getElementById("result");
+ if(brief.length<10){out.textContent="Please enter a little more detail about your project.";return;}
+ button.disabled=true;button.textContent="Preparing concept…";out.textContent="";
+ try{const r=await fetch("/api/design",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({brief})});const d=await r.json();out.textContent=d.answer||d.error||"Something went wrong.";}
+ catch(e){out.textContent="Could not reach the server. Please try again.";}
+ finally{button.disabled=false;button.textContent="Generate concept";}
+});
+</script>
+</body>
+</html>
